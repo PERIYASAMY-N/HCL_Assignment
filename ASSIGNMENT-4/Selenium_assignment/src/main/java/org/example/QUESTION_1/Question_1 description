@@ -1,0 +1,188 @@
+QUESTION 1
+DYNAMIC WEB ELEMENT IDENTIFICATION AND LOCATOR STRATEGY
+======================================================
+
+1. WHY DOES THE EXISTING SELENIUM SCRIPT FAIL?
+----------------------------------------------
+
+In this scenario, the ID of the Login button changes whenever the
+webpage is refreshed.
+
+Example:
+
+    First execution  : login_btn_123
+    Second execution : login_btn_456
+    Third execution  : login_btn_789
+
+The existing Selenium script uses a fixed ID:
+
+    driver.findElement(By.id("login_btn_123")).click();
+
+This works only when the ID is login_btn_123. When the ID changes,
+Selenium cannot find the button and throws a NoSuchElementException.
+
+To solve this problem, we should use a dynamic XPath or CSS Selector
+instead of a fixed ID.
+
+
+2. DYNAMIC XPATH AND CSS SELECTOR
+--------------------------------
+
+Dynamic XPath helps us find an element even when part of its
+attribute value changes.
+
+A) XPath using starts-with():
+
+    //button[starts-with(@id,'login_btn_')]
+
+This locator checks whether the button ID starts with "login_btn_".
+It can identify IDs such as login_btn_123, login_btn_456, and
+login_btn_789.
+
+B) XPath using contains():
+
+    //button[contains(@id,'login_btn')]
+
+This locator checks whether the button ID contains the text
+"login_btn".
+
+C) CSS Selector:
+
+    button[id^='login_btn_']
+
+The symbol ^= means "starts with". This selector finds a button
+whose ID starts with "login_btn_".
+
+For this scenario, starts-with() is a suitable choice because the
+beginning of the ID remains the same.
+
+
+3. DIFFERENCE BETWEEN ABSOLUTE XPATH AND RELATIVE XPATH
+-------------------------------------------------------
+
+A) Absolute XPath
+
+Absolute XPath starts from the root of the HTML page and follows
+the complete path to reach an element.
+
+Example:
+
+    /html/body/div/form/button
+
+If the webpage structure changes, this XPath may fail because it
+depends on the complete HTML path.
+
+B) Relative XPath
+
+Relative XPath locates an element using its attributes or visible
+text. It does not need the complete path from the root.
+
+Example:
+
+    //button[text()='Login']
+
+Relative XPath is usually easier to read and maintain.
+
+Main differences:
+
+    ABSOLUTE XPATH                 RELATIVE XPATH
+    ---------------------------    ----------------------------
+    Starts from the root element.  Can search across the page.
+    Uses the complete HTML path.   Uses attributes or text.
+    Depends on page structure.     Less dependent on page structure.
+    Can be difficult to maintain. Usually easier to maintain.
+
+Therefore, relative XPath is generally preferred in Selenium
+automation testing.
+
+
+4. SUITABLE LOCATOR STRATEGY
+----------------------------
+
+To make Selenium scripts more stable, we should choose locators
+that do not change frequently.
+
+The following methods can help:
+
+    1. Use unique and stable IDs whenever they are available.
+    2. Use stable attributes such as name or data-testid.
+    3. Use dynamic XPath functions such as contains() and starts-with().
+    4. Use CSS Selectors when they provide a clear locator.
+    5. Prefer relative XPath over absolute XPath.
+    6. Avoid hardcoded IDs that change frequently.
+    7. Use explicit waits before clicking an element.
+
+For this question, the recommended XPath is:
+
+    //button[starts-with(@id,'login_btn_')]
+
+It identifies the Login button using the common starting part of
+its ID.
+
+
+5. JAVA SELENIUM CODE TO LOCATE AND CLICK THE LOGIN BUTTON
+----------------------------------------------------------
+
+The following Java program uses dynamic XPath to find the Login
+button and click it.
+
+    import org.openqa.selenium.By;
+    import org.openqa.selenium.WebDriver;
+    import org.openqa.selenium.WebElement;
+    import org.openqa.selenium.chrome.ChromeDriver;
+    import org.openqa.selenium.support.ui.WebDriverWait;
+    import org.openqa.selenium.support.ui.ExpectedConditions;
+    import java.time.Duration;
+
+    public class DynamicLoginButton {
+
+        public static void main(String[] args) {
+
+            // Open the Chrome browser
+            WebDriver driver = new ChromeDriver();
+
+            // Maximize the browser window
+            driver.manage().window().maximize();
+
+            // Open the application
+            driver.get("https://example.com");
+
+            // Wait for the Login button to become clickable
+            WebDriverWait wait = new WebDriverWait(
+                driver, Duration.ofSeconds(10)
+            );
+
+            // Locate the button using dynamic XPath
+            WebElement loginButton = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                    By.xpath("//button[starts-with(@id,'login_btn_')]")
+                )
+            );
+
+            // Click the Login button
+            loginButton.click();
+
+            System.out.println("Login button clicked successfully!");
+
+            // Close the browser
+            driver.quit();
+        }
+    }
+
+NOTE:
+Replace "https://example.com" with the actual application URL.
+This example assumes the Login button is a button element and its
+ID starts with "login_btn_". The example URL does not contain the
+actual dynamic Login button.
+
+
+CONCLUSION
+----------
+
+Dynamic XPath and CSS Selectors help Selenium identify web elements
+even when some of their attributes change. Relative XPath and stable
+attributes make automation scripts easier to maintain. Explicit
+waits help Selenium interact with elements when they are ready.
+
+By using the correct locator strategy, we can reduce test failures
+and make Selenium automation scripts more reliable.
