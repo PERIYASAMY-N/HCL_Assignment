@@ -1,0 +1,191 @@
+QUESTION 2: HANDLING SYNCHRONIZATION ISSUES USING WAIT MECHANISMS
+
+1. IDENTIFY THE ROOT CAUSE
+
+The main reason for the failure is a synchronization issue between the Selenium script and the web application.
+
+In the Dynamic Controls website, the input field is initially disabled. When we click the Enable button, the application takes some time to make the input field active.
+
+If Selenium tries to enter text before the input field becomes enabled, the operation may fail.
+
+Root Cause:
+
+Selenium executes commands faster than the web application responds.
+
+The input field is initially disabled.
+
+The script does not wait for the required condition.
+
+This can cause automation failures.
+
+2. EXPLAIN DIFFERENT WAIT MECHANISMS
+
+A. IMPLICIT WAIT
+
+Implicit Wait is used to wait for an element while Selenium tries to locate it.
+
+It applies globally to all element-finding operations.
+
+Example:
+
+driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+
+Here, Selenium waits for a maximum of 2 seconds while locating an element.
+
+B. EXPLICIT WAIT
+
+Explicit Wait is used to wait until a particular condition is satisfied.
+
+It can wait for conditions such as:
+
+Element is visible.
+
+Element is clickable.
+
+Element is enabled.
+
+Element is present on the page.
+
+Example:
+
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.elementToBeClickable(text));
+
+Here, Selenium waits until the input field becomes clickable.
+
+C. FLUENT WAIT
+
+Fluent Wait is used to wait for an element with a customized timeout and polling interval.
+
+Example:
+
+Wait<WebDriver> wait1 = new FluentWait<>(driver)
+    .withTimeout(Duration.ofSeconds(10))
+    .pollingEvery(Duration.ofSeconds(1))
+    .ignoring(NoSuchElementException.class);
+
+Here:
+
+Timeout is 10 seconds.
+
+Selenium checks the condition every 1 second.
+
+NoSuchElementException is ignored while waiting.
+
+3. SELECT THE MOST APPROPRIATE WAIT
+
+Explicit Wait is the most appropriate wait mechanism for this scenario.
+
+Reason:
+
+The input field becomes enabled only after clicking the Enable button. Therefore, Selenium must wait until the input field becomes clickable before entering text.
+
+Explicit Wait checks the required condition instead of waiting for a fixed amount of time.
+
+It improves test execution and reduces synchronization failures.
+
+4. SELENIUM JAVA PROGRAM
+
+The following program demonstrates Implicit Wait, Explicit Wait and Fluent Wait using the Dynamic Controls website.
+
+package org.example.Question_2;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.FluentWait;
+import org.openqa.selenium.support.ui.Wait;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+
+public class WaitMechanism {
+    public static void main(String[] args) {
+
+        WebDriver driver = new ChromeDriver();
+
+        driver.get("https://the-internet.herokuapp.com/dynamic_controls");
+
+        WebElement text = driver.findElement(
+            By.xpath("//*[@id='input-example']/input"));
+
+        if (text.isEnabled()) {
+            System.out.println("You are ready to write text");
+        } else {
+            System.out.println("You are not ready to write text");
+        }
+
+        WebElement enable = driver.findElement(
+            By.xpath("//*[@id='input-example']/button"));
+
+        enable.click();
+
+        // EXPLICIT WAIT
+        WebDriverWait wait = new WebDriverWait(
+            driver, Duration.ofSeconds(10));
+
+        wait.until(ExpectedConditions.elementToBeClickable(
+            By.xpath("//*[@id='input-example']/input")));
+
+        text.sendKeys("Navin");
+
+        System.out.println("Text entered successfully");
+
+        // FLUENT WAIT
+        Wait<WebDriver> wait1 = new FluentWait<>(driver)
+            .withTimeout(Duration.ofSeconds(10))
+            .pollingEvery(Duration.ofSeconds(1))
+            .ignoring(NoSuchElementException.class);
+
+        WebElement inp = wait1.until(
+            ExpectedConditions.elementToBeClickable(
+                By.xpath("//*[@id='input-example']/input")));
+
+        inp.sendKeys("Kavi");
+
+        System.out.println("Fluent Wait executed successfully");
+
+        driver.quit();
+    }
+}
+
+NOTE:
+
+The input field must be enabled before entering text.
+
+In Fluent Wait, we must locate the input field instead of the button.
+
+We should not click the Enable button repeatedly without a requirement.
+
+Thread.sleep() pauses execution for a fixed time. Explicit Wait is generally better because it waits for a specific condition.
+
+Avoid mixing Implicit Wait and Explicit Wait in the same test because it can cause unpredictable waiting times.
+
+5. HOW AI IMPROVES TEST STABILITY
+
+AI can improve automation testing by analyzing previous test executions and identifying synchronization problems.
+
+It can:
+
+Analyze how long an element usually takes to load.
+
+Suggest suitable waiting times.
+
+Identify possible changes in web elements.
+
+Analyze test failures and help identify their causes.
+
+Reduce unnecessary waiting and false test failures.
+
+However, AI should not simply ignore failures. It must verify that the actual application behaviour matches the expected result.
+
+CONCLUSION
+
+Wait mechanisms help Selenium synchronize test execution with the web application.
+
+Implicit Wait, Explicit Wait and Fluent Wait are used for different waiting requirements. Explicit Wait is suitable when a particular condition must be satisfied before performing an action.
+
+AI-based intelligent waits can further improve test stability by analyzing execution behaviour and synchronization problems.
