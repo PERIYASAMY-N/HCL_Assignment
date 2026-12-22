@@ -18,7 +18,7 @@ public class Form
         Scanner ob=new Scanner(System.in);
 
         WebDriver driver=new ChromeDriver();
-        WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(10));
+        WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(100));
         driver.get("https://demoqa.com/automation-practice-form");
         WebElement fname=driver.findElement(By.xpath("//*[@id=\"firstName\"]"));
         fname.sendKeys("Navin");
@@ -68,7 +68,7 @@ public class Form
 
         while (true)
         {
-            String val="July 2005";
+            String val="July 2026";
             WebElement monyear=wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@id=\"dateOfBirth\"]/div[2]/div[2]/div/div/div/div/div[1]/h2")));
             System.out.println(monyear.getText());
 
@@ -87,8 +87,12 @@ public class Form
         WebElement chooseDate= driver.findElement(By.xpath("//*[@id=\"dateOfBirth\"]/div[2]/div[2]/div/div/div/div/div[2]/div[2]/div[2]/div[2]"));
         chooseDate.click();
         Thread.sleep(2000);
-        WebElement subject=driver.findElement(By.xpath("//*[@id=\"subjectsInput\"]"));
-        subject.sendKeys("Form Assignment");
+        WebElement subject = driver.findElement(By.xpath("//*[@id=\"subjectsInput\"]"));
+
+        subject.sendKeys("Maths");
+        subject.sendKeys(Keys.ENTER);
+
+
         Thread.sleep(2000);
         // hobbies
 
@@ -102,9 +106,71 @@ public class Form
 
 
 
+        // file upload
+        WebElement file=driver.findElement(By.xpath("//*[@id=\"uploadPicture\"]"));
+        file.sendKeys("C:\\Users\\Dell\\Desktop\\profile-photo.jpg");
+
+
+        //address
+        WebElement address= driver.findElement(By.xpath("//*[@id=\"currentAddress\"]"));
+        address.sendKeys("Oddanchataram,Thirumalai Goundan Valasu(po)\n" +
+                "Oddanchatram(tk),Didigul(dt)");
+
+
+        //state
+        // Click State dropdown
+        WebElement state = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.id("react-select-3-input")
+                )
+        );
+
+        state.click();
+
+// Select NCR
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.xpath("//div[text()='NCR']")
+                )
+        ).click();
 
 
 
+        //city
+
+        // Click City dropdown
+        WebElement city = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.id("react-select-4-input")
+                )
+        );
+
+        city.click();
+
+// Select Delhi
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.xpath("//div[text()='Delhi']")
+                )
+        ).click();
+
+// Submit the form
+        WebElement submit = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.id("submit")
+                )
+        );
+
+        submit.click();
+
+// Verify successful submission
+        WebElement verify = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("example-modal-sizes-title-lg")
+                )
+        );
+
+        System.out.println(verify.getText());
 
     }
 }
